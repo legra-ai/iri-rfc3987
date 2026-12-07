@@ -1,5 +1,5 @@
 [package]
-include = ["src/**", "tests/**", "build.rs", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE-MIT", "LICENSE-APACHE"]
+include = ["src/**", "docs/decisions/**", "tests/**", "build.rs", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE-MIT", "LICENSE-APACHE"]
 name = "iri-rfc3987"
 version = "0.3.14"
 edition = "2024"

@@ -84,6 +84,33 @@ relative reference inherits the appropriate components from the base. A base
 with a fragment and invalid opaque-base combinations are rejected with a
 typed [`ResolveError`](https://docs.rs/iri-rfc3987/latest/iri_rfc3987/enum.ResolveError.html).
 
+## Mapping to URI-only interfaces
+
+`Iri::to_uri()` and `IriRef::to_uri_reference()` explicitly map validated Unicode
+input to owned ASCII-only values using [RFC 3987 section 3.1](https://www.rfc-editor.org/rfc/rfc3987#section-3.1).
+The result uses the same IRI types: every URI is also an IRI. New UTF-8 percent
+triplets use uppercase hexadecimal; ASCII syntax and preexisting percent escapes
+keep their spelling.
+
+```rust
+use iri_rfc3987::{Iri, IriRef};
+
+let iri = Iri::parse("https://example.org/café%2f").unwrap();
+let uri = iri.to_uri();
+assert_eq!(uri.as_str(), "https://example.org/caf%C3%A9%2f");
+assert_eq!(iri.as_str(), "https://example.org/café%2f");
+
+let reference = IriRef::parse("../café").unwrap();
+assert_eq!(reference.to_uri_reference().as_str(), "../caf%C3%A9");
+```
+
+Mapping is a boundary operation, separate from RDF identifier equality and base
+resolution. Unicode input is not NFC-normalized. IDNA, scheme-specific admission
+and resource retrieval belong to the consuming protocol adapter. The operation
+uses checked output-size arithmetic with at most three output bytes per input
+UTF-8 byte, then validates the result through the checked constructor. See the
+[Unicode mapping contract](docs/decisions/0001-explicit-unicode-uri-mapping.md).
+
 ## Validation errors
 
 Parsing never silently accepts an invalid value. `IriParseError::index`

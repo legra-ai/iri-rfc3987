@@ -17,8 +17,8 @@ pub(crate) mod table;
 #[cfg(test)]
 pub(crate) use decode::{Decode, DecodedUtf8Chunk};
 #[cfg(test)]
-pub(crate) use encode::{Encode, EncodedChunk, encode_byte};
+pub(crate) use encode::{Encode, EncodedChunk};
 pub(crate) use encoder_trait::Encoder;
 pub(crate) use estr::EStr;
-pub(crate) use hex::{decode_hexdigit, is_hexdig, is_hexdig_pair};
+pub(crate) use hex::{decode_hexdigit, encode_byte, is_hexdig, is_hexdig_pair};
 pub(crate) use table::Table;
