@@ -59,6 +59,11 @@ assert_eq!(reference.as_str(), "../other");
 # Ok::<(), iri_rfc3987::IriParseError>(())
 ```
 
+`Iri` requires explicit valid input and has no `Default` implementation: the
+empty string has no scheme. `IriRef::default()` is a valid empty relative
+reference; a document adapter supplies an explicit base before using it as an
+RDF IRI.
+
 ## Resolving references
 
 `IriRef` accepts absolute and relative references. Resolution follows the
