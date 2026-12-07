@@ -40,3 +40,6 @@ mod tests;
 
 #[cfg(test)]
 mod default_tests;
+
+#[cfg(test)]
+mod rdf_requirement_tests;
