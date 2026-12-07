@@ -27,6 +27,7 @@ mod parse;
 mod pct_enc;
 mod resolve;
 mod streaming;
+mod uri_mapping;
 mod utf8;
 
 pub use convert::TryIntoIri;
@@ -43,3 +44,6 @@ mod default_tests;
 
 #[cfg(test)]
 mod rdf_requirement_tests;
+
+#[cfg(test)]
+mod uri_mapping_tests;
