@@ -45,6 +45,12 @@ use crate::pct_enc::encoder::{IFragment, IPath, IQuery};
 ///
 /// let _invalid = Iri::<String>::default();
 /// ```
+///
+/// ```compile_fail
+/// use iri_rfc3987::Iri;
+///
+/// let _invalid = Iri::<&str>::default();
+/// ```
 #[derive(Clone, Copy)]
 pub struct Iri<T> {
     pub(crate) val: T,
