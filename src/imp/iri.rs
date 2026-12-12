@@ -33,6 +33,24 @@ use crate::pct_enc::encoder::{IFragment, IPath, IQuery};
 /// [lexicographically](Ord#lexicographical-comparison) by their
 /// byte values. Normalization is **not** performed prior to
 /// comparison.
+///
+/// # Construction requires an explicit IRI
+///
+/// Requirement RDF11-IRI-SYNTAX: <https://www.w3.org/TR/2014/REC-rdf11-concepts-20140225/#section-IRIs>.
+/// Requirement RDF12-IRI-SYNTAX: <https://www.w3.org/TR/2026/CRD-rdf12-concepts-20261116/#section-IRIs>.
+/// An empty default has no scheme and cannot represent an absolute IRI.
+///
+/// ```compile_fail
+/// use iri_rfc3987::Iri;
+///
+/// let _invalid = Iri::<String>::default();
+/// ```
+///
+/// ```compile_fail
+/// use iri_rfc3987::Iri;
+///
+/// let _invalid = Iri::<&str>::default();
+/// ```
 #[derive(Clone, Copy)]
 pub struct Iri<T> {
     pub(crate) val: T,

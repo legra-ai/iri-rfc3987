@@ -1,32 +1,9 @@
 //! Percent-encoding iterators and the `encode_byte` helper.
 
 use core::iter::FusedIterator;
-use core::str;
 
+use super::encode_byte;
 use super::table::Table;
-
-pub(crate) fn encode_byte(x: u8) -> &'static str {
-    const TABLE: &[u8; 256 * 3] = &{
-        const HEX_DIGITS: &[u8; 16] = b"0123456789ABCDEF";
-
-        let mut i = 0;
-        let mut table = [0; 256 * 3];
-        while i < 256 {
-            table[i * 3] = b'%';
-            table[i * 3 + 1] = HEX_DIGITS[i >> 4];
-            table[i * 3 + 2] = HEX_DIGITS[i & 0b1111];
-            i += 1;
-        }
-        table
-    };
-
-    const TABLE_STR: &str = match str::from_utf8(TABLE) {
-        Ok(s) => s,
-        Err(_) => unreachable!(),
-    };
-
-    &TABLE_STR[x as usize * 3..x as usize * 3 + 3]
-}
 
 /// An iterator used to percent-encode a string slice.
 ///

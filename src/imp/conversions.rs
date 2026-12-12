@@ -1,7 +1,7 @@
 //! Cross-type conversions and shared trait impls.
 //!
 //! Holds `From<Iri<T>> for IriRef<T>` plus the `impl_common_traits!`
-//! macro that generates `Default`, `PartialEq`, `Hash`, `Display`,
+//! macro that generates `PartialEq`, `Hash`, `Display`,
 //! `Debug`, etc. for both `Iri` and `IriRef`.
 
 use alloc::string::String;
@@ -29,19 +29,20 @@ impl<T> From<Iri<T>> for IriRef<T> {
     }
 }
 
+// An empty reference is valid; an empty absolute IRI has no valid default.
+impl<T: Value> Default for IriRef<T> {
+    fn default() -> Self {
+        Self {
+            val: T::default(),
+            meta: Meta::default(),
+        }
+    }
+}
+
 // ── Shared trait impls via macro ───────────────────────────────────
 
 macro_rules! impl_common_traits {
     ($Ty:ident, $name:literal) => {
-        impl<T: Value> Default for $Ty<T> {
-            fn default() -> Self {
-                Self {
-                    val: T::default(),
-                    meta: Meta::default(),
-                }
-            }
-        }
-
         impl<T: Bos<str>, U: Bos<str>> PartialEq<$Ty<U>> for $Ty<T> {
             fn eq(&self, other: &$Ty<U>) -> bool {
                 self.as_str() == other.as_str()
