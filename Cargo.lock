@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "iri-rfc3987"
-version = "0.3.21"
+version = "0.3.22"
 dependencies = [
  "borrow-or-share",
  "ref-cast",
