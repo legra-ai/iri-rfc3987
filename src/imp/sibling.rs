@@ -2,7 +2,7 @@
 
 use borrow_or_share::Bos;
 
-use super::{Iri, parts::RiMaybeRef};
+use super::{Iri, IriRef, parts::RiMaybeRef};
 use crate::error::IriParseError;
 use crate::parse::parse_sibling;
 
@@ -61,5 +61,30 @@ impl<T: Bos<str>> Iri<T> {
     #[must_use]
     pub fn before_path(&self) -> &str {
         &self.as_str()[..self.meta.path_bounds.0]
+    }
+}
+
+impl<T: Bos<str>> IriRef<T> {
+    /// This reference as an [`Iri`], when it has a scheme, without parsing
+    /// it again; `None` for a relative reference.
+    ///
+    /// An absolute namespace held as a reference can then expand names
+    /// with [`Iri::with_suffix`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use iri_rfc3987::IriRef;
+    ///
+    /// let namespace = IriRef::parse("http://example.org/ns#")?;
+    /// let term = namespace.as_iri().expect("absolute").with_suffix("Person")?;
+    /// assert_eq!(term.as_str(), "http://example.org/ns#Person");
+    /// assert!(IriRef::parse("ns#")?.as_iri().is_none());
+    /// # Ok::<_, iri_rfc3987::IriParseError>(())
+    /// ```
+    #[must_use]
+    pub fn as_iri(&self) -> Option<Iri<&str>> {
+        self.has_scheme()
+            .then(|| Iri::new(self.as_str(), self.meta))
     }
 }
