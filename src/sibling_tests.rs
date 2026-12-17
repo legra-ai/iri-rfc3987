@@ -75,6 +75,12 @@ fn parse_sibling_matches_parsing_the_text_alone() {
     for known in KNOWN {
         let parsed = Iri::parse(known).expect("valid known IRI");
         for text in TEXTS {
+            let owned = parsed.parse_sibling_owned(String::from(text));
+            assert_eq!(
+                owned.as_ref().map(Iri::as_str).map_err(|(error, _)| *error),
+                parsed.parse_sibling(text).map(|iri| iri.as_str()),
+                "{known} beside owned {text}"
+            );
             match (Iri::parse(text), parsed.parse_sibling(text)) {
                 (Ok(alone), Ok(sibling)) => {
                     assert_eq!(parts(&sibling), parts(&alone), "{known} beside {text}");

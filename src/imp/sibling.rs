@@ -1,5 +1,7 @@
 //! Parsing an IRI beside one already parsed, reusing what they share.
 
+use alloc::string::String;
+
 use borrow_or_share::Bos;
 
 use super::{Iri, IriRef, parts::RiMaybeRef};
@@ -44,6 +46,29 @@ impl<T: Bos<str>> Iri<T> {
             Self::CONSTRAINTS,
         )?;
         Ok(Iri::new(text, meta))
+    }
+
+    /// [`Iri::parse_sibling`] for owned text, which the result keeps
+    /// without copying it.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` with the error [`Iri::parse`] gives and the text back,
+    /// so that its buffer can be reused.
+    pub fn parse_sibling_owned(
+        &self,
+        text: String,
+    ) -> Result<Iri<String>, (IriParseError, String)> {
+        let known = self.as_str();
+        match parse_sibling(
+            text.as_bytes(),
+            known.as_bytes(),
+            self.meta,
+            Self::CONSTRAINTS,
+        ) {
+            Ok(meta) => Ok(Iri::new(text, meta)),
+            Err(error) => Err((error, text)),
+        }
     }
 
     /// The scheme and authority: everything before the path, which
