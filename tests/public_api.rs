@@ -21,3 +21,19 @@ fn unicode_iri_round_trips_through_the_owned_boundary() {
     assert!(Iri::parse("/relative").is_err());
     assert!(Iri::parse("https://example.org/%xy").is_err());
 }
+
+#[test]
+fn namespace_and_local_name_expand_without_reparsing_the_namespace() {
+    let namespace = Iri::parse("http://snomed.info/id/").expect("namespace");
+    let concept = namespace.with_suffix("138875005").expect("expanded IRI");
+    assert_eq!(concept.as_str(), "http://snomed.info/id/138875005");
+    let fragment = Iri::parse("http://example.org/ns#").expect("namespace");
+    assert_eq!(
+        fragment
+            .with_suffix("Person")
+            .expect("expanded IRI")
+            .as_str(),
+        "http://example.org/ns#Person"
+    );
+    assert!(namespace.with_suffix("not valid").is_err());
+}
