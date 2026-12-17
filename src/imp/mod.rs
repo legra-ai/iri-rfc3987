@@ -9,6 +9,7 @@ mod conversions;
 mod iri;
 mod iri_ref;
 mod parts;
+mod sibling;
 mod suffix;
 
 pub use iri::Iri;

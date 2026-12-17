@@ -74,6 +74,14 @@ fn with_suffix_matches_parsing_the_whole_iri() {
         for suffix in SUFFIXES {
             let whole = Iri::parse_owned(format!("{base}{suffix}"));
             let appended = parsed.with_suffix(suffix);
+            let reused = parsed
+                .with_suffix_in(suffix, String::from("previous content"))
+                .map_err(|(error, _)| error);
+            assert_eq!(
+                reused.as_ref().map(Iri::as_str).map_err(Clone::clone),
+                appended.as_ref().map(Iri::as_str).map_err(Clone::clone),
+                "{base} + {suffix} into a buffer"
+            );
             match (whole, appended) {
                 (Ok(whole), Ok(appended)) => {
                     assert_eq!(parts(&appended), parts(&whole), "{base} + {suffix}");

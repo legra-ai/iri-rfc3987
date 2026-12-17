@@ -21,6 +21,32 @@ pub(crate) fn parse(bytes: &[u8], constraints: Constraints) -> Result<Meta> {
     Ok(parser.out)
 }
 
+/// The metadata of `bytes`, whose scheme and authority — everything
+/// before the path — are those `known` describes in another IRI.
+///
+/// Only the path, query and fragment are read; the caller has checked that
+/// `bytes` begins with the same prefix and that the prefix ends where it
+/// does in the other IRI.
+pub(crate) fn parse_from_path(bytes: &[u8], known: Meta, constraints: Constraints) -> Result<Meta> {
+    let mut parser = Parser {
+        constraints,
+        reader: Reader::new(bytes),
+        out: Meta {
+            scheme_end: known.scheme_end,
+            auth_meta: known.auth_meta,
+            ..Meta::default()
+        },
+    };
+    parser.skip(known.path_bounds.0);
+    let kind = if known.auth_meta.is_some() {
+        PathKind::AbEmpty
+    } else {
+        PathKind::General
+    };
+    parser.parse_from_path(kind)?;
+    Ok(parser.out)
+}
+
 struct Parser<'a> {
     constraints: Constraints,
     reader: Reader<'a>,

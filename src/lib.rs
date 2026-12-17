@@ -49,4 +49,7 @@ mod rdf_requirement_tests;
 mod uri_mapping_tests;
 
 #[cfg(test)]
+mod sibling_tests;
+
+#[cfg(test)]
 mod suffix_tests;
