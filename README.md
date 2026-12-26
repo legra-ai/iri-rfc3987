@@ -79,8 +79,10 @@ let resolved = reference.resolve_against(&base).unwrap();
 assert_eq!(resolved.as_str(), "https://example.org/a/image.svg");
 ```
 
-An absolute reference is returned as its own resolved IRI, while an empty or
-relative reference inherits the appropriate components from the base. A base
+A reference without a path, such as an empty one, `?q` or `#f`, takes the path of the
+base as it is written. As the RFC says, every other reference loses its dot
+segments, an absolute one too. RDF keeps absolute IRIs as written, so an RDF
+reader resolves only what `Iri::parse` does not accept. A base
 with a fragment and invalid opaque-base combinations are rejected with a
 typed [`ResolveError`](https://docs.rs/iri-rfc3987/latest/iri_rfc3987/enum.ResolveError.html).
 
