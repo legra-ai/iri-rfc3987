@@ -104,6 +104,7 @@ pub(crate) fn resolve(
     }
 
     let (t_scheme, t_authority, t_path, t_query, t_fragment);
+    let mut keep_path = false;
 
     let r_scheme = r.scheme_opt();
     let r_authority = r.authority();
@@ -123,6 +124,9 @@ pub(crate) fn resolve(
             t_query = r_query;
         } else {
             if r_path.is_empty() {
+                // The only branch of RFC 3986 section 5.2.2 that takes the
+                // path as it is, dot segments included.
+                keep_path = true;
                 t_path = (base.path().as_str(), None);
                 if r_query.is_some() {
                     t_query = r_query;
@@ -191,7 +195,7 @@ pub(crate) fn resolve(
     let path_start = buf.len();
     meta.path_bounds.0 = path_start;
 
-    if t_path.0.starts_with('/') {
+    if !keep_path && t_path.0.starts_with('/') {
         let underflow = remove_dot_segments(&mut buf, t_path.0, t_path.1);
         if underflow && !allow_path_underflow {
             return Err(ResolveError::PathUnderflow);
