@@ -43,6 +43,9 @@ mod tests;
 mod default_tests;
 
 #[cfg(test)]
+mod dotted_base_tests;
+
+#[cfg(test)]
 mod empty_path_tests;
 
 #[cfg(test)]
