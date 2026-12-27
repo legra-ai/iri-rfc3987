@@ -145,13 +145,10 @@ pub(crate) fn resolve(
                     };
 
                     let last_slash_idx = base_path.bytes().rposition(|b| b == b'/').unwrap();
-                    let last_seg = &base_path.as_bytes()[last_slash_idx + 1..];
-                    let base_path_stripped = match classify_segment(last_seg) {
-                        SegKind::DoubleDot => base_path,
-                        _ => &base_path[..=last_slash_idx],
-                    };
 
-                    t_path = (base_path_stripped, Some(r_path.as_str()));
+                    // Section 5.2.3: the last segment is replaced whatever it
+                    // is, before dot segments are removed.
+                    t_path = (&base_path[..=last_slash_idx], Some(r_path.as_str()));
                 }
                 t_query = r_query;
             }

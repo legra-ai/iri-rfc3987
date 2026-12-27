@@ -86,6 +86,17 @@ reader resolves only what `Iri::parse` does not accept. A base
 with a fragment and invalid opaque-base combinations are rejected with a
 typed [`ResolveError`](https://docs.rs/iri-rfc3987/latest/iri_rfc3987/enum.ResolveError.html).
 
+Resolution differs from the algorithm of RFC 3986 section 5.2 in four places:
+
+- A segment `%2E` or `%2E%2E` is a dot segment too, because a percent-encoded dot
+  is equivalent to a dot (section 6.2.2.2).
+- A reference with a scheme and a path without a leading slash, such as
+  `urn:a/../b`, keeps its path.
+- A relative path or `?q` against a base such as `urn:x`, without an authority and
+  without a leading slash, is refused.
+- A result without an authority whose path starts with `//` gets `/.` before that
+  path. Otherwise the path would read as an authority.
+
 ## Mapping to URI-only interfaces
 
 `Iri::to_uri()` and `IriRef::to_uri_reference()` explicitly map validated Unicode
